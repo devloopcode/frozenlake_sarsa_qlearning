@@ -1,0 +1,65 @@
+[
+  {
+    "algorithm": "random policy",
+    "episodes": 0,
+    "epsilon": "-",
+    "alpha": "-",
+    "gamma": "-",
+    "success": 0.019,
+    "note": "1000 eval episodes"
+  },
+  {
+    "algorithm": "optimal policy (DP, exact)",
+    "episodes": "-",
+    "epsilon": "-",
+    "alpha": "-",
+    "gamma": "-",
+    "success": 0.7441902878292659,
+    "note": "computed from env.unwrapped.P"
+  },
+  {
+    "algorithm": "SARSA (lab baseline)",
+    "episodes": 100,
+    "epsilon": "fixed 0.9",
+    "alpha": 0.85,
+    "gamma": 0.95,
+    "success": 0.0,
+    "note": "mean of 5 seeds, range 0.000-0.000; training successes per seed [0, 0, 0, 3, 2]"
+  },
+  {
+    "algorithm": "Q-learning (lab baseline)",
+    "episodes": 100,
+    "epsilon": "fixed 0.9",
+    "alpha": 0.85,
+    "gamma": 0.95,
+    "success": 0.0934,
+    "note": "mean of 5 seeds, range 0.000-0.324; training successes per seed [0, 0, 0, 2, 2]"
+  },
+  {
+    "algorithm": "SARSA (improved)",
+    "episodes": 20000,
+    "epsilon": "linear 1.0 -> 0.01 (first 80%)",
+    "alpha": 0.1,
+    "gamma": 0.99,
+    "success": 0.7304,
+    "note": "mean of 5 seeds, std 0.006, range 0.721-0.740; 1000 eval episodes each"
+  },
+  {
+    "algorithm": "Q-learning (improved)",
+    "episodes": 20000,
+    "epsilon": "linear 1.0 -> 0.01 (first 80%)",
+    "alpha": 0.1,
+    "gamma": 0.99,
+    "success": 0.7040000000000001,
+    "note": "mean of 5 seeds, std 0.088, range 0.529-0.760; 1000 eval episodes each"
+  },
+  {
+    "algorithm": "Q-learning, is_slippery=False",
+    "episodes": 2000,
+    "epsilon": "linear 1.0 -> 0.01 (first 80%)",
+    "alpha": 0.1,
+    "gamma": 0.99,
+    "success": 1.0,
+    "note": "1000 eval episodes"
+  }
+]
