@@ -37,8 +37,6 @@ The file is split into "# %%" cells. The notebook frozenlake_lab.ipynb is built 
 # Task 1: Import the libraries
 # ---------------------------------------------------------------------------
 import argparse
-import json
-import os
 import warnings
 
 # gym 0.25.2 and its dependencies print many DeprecationWarnings on Python 3.7; hide them
@@ -49,7 +47,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 SEED = 42             # one seed for numpy and the environment -> reproducible runs
-RESULTS_DIR = "results"
 ACTION_ARROWS = ["←", "↓", "→", "↑"]   # LEFT, DOWN, RIGHT, UP
 
 
@@ -284,7 +281,7 @@ def print_q_table(q_table):
         print(q_table)
 
 
-def plot_q_heatmap(q_table, title, path, show=False):
+def plot_q_heatmap(q_table, title):
     fig, ax = plt.subplots(figsize=(5, 8))
     im = ax.imshow(q_table, cmap="viridis", aspect="auto")
     ax.set_xticks(range(4))
@@ -299,11 +296,10 @@ def plot_q_heatmap(q_table, title, path, show=False):
                     color="black" if q_table[s, a] > threshold else "white")
     fig.colorbar(im, ax=ax, label="Q-value")
     fig.tight_layout()
-    fig.savefig(path, dpi=120)
-    plt.show() if show else plt.close(fig)
+    plt.show()
 
 
-def plot_policy(q_table, title, path, show=False):
+def plot_policy(q_table, title):
     """4x4 grid: the greedy action as an arrow in every safe cell, coloured by max Q."""
     desc = make_env().unwrapped.desc.astype(str)          # map letters: S, F, H, G
     n = desc.shape[0]
@@ -332,11 +328,10 @@ def plot_policy(q_table, title, path, show=False):
     ax.set_yticks([])
     ax.set_title(title)
     fig.tight_layout()
-    fig.savefig(path, dpi=120)
-    plt.show() if show else plt.close(fig)
+    plt.show()
 
 
-def plot_learning_curves(curves, path, window=500, show=False):
+def plot_learning_curves(curves, window=500):
     """curves: {label: rewards per episode}. Plots the moving-average reward."""
     fig, ax = plt.subplots(figsize=(8, 4.5))
     for label, rewards in curves.items():
@@ -350,16 +345,13 @@ def plot_learning_curves(curves, path, window=500, show=False):
     ax.legend()
     ax.set_title("Training reward: SARSA vs Q-learning (slippery 4x4, exploring policy)")
     fig.tight_layout()
-    fig.savefig(path, dpi=120)
-    plt.show() if show else plt.close(fig)
+    plt.show()
 
 
-def save_outputs(q_table, tag, title, show=False):
-    """Save the Q-table (.npy), its heatmap and the policy plot under results/."""
-    os.makedirs(RESULTS_DIR, exist_ok=True)
-    np.save(os.path.join(RESULTS_DIR, f"{tag}_qtable.npy"), q_table)
-    plot_q_heatmap(q_table, f"Q-table: {title}", os.path.join(RESULTS_DIR, f"{tag}_qtable_heatmap.png"), show)
-    plot_policy(q_table, f"Greedy policy: {title}", os.path.join(RESULTS_DIR, f"{tag}_policy.png"), show)
+def show_plots(q_table, title):
+    """Show the Q-table heatmap and the greedy-policy grid (in a window, or inline in the notebook)."""
+    plot_q_heatmap(q_table, f"Q-table: {title}")
+    plot_policy(q_table, f"Greedy policy: {title}")
 
 
 # %%
@@ -398,8 +390,7 @@ def describe(cfg):
 
 
 def run_all(show=False, seeds=(SEED, SEED + 1, SEED + 2, SEED + 3, SEED + 4)):
-    """Every experiment reported in the README. Writes plots, Q-tables and results/results.json."""
-    os.makedirs(RESULTS_DIR, exist_ok=True)
+    """Every experiment reported in the README. show=True also displays the plots."""
     rows = []
 
     def row(name, cfg, success, extra=""):
@@ -428,7 +419,8 @@ def run_all(show=False, seeds=(SEED, SEED + 1, SEED + 2, SEED + 3, SEED + 4)):
                 print(f"\n{name} (seed {seed}): training successes {wins[-1]}/{cfg['episodes']}")
                 print_q_table(q)
                 evaluate(q, 100, seed=seed + 1000)        # Task 8: 100 greedy episodes
-                save_outputs(q, f"baseline_{algo}", f"{name} baseline (seed {seed})", show)
+                if show:
+                    show_plots(q, f"{name} baseline (seed {seed})")
             per_seed.append(evaluate(q, 1000, seed=seed + 1000, verbose=False))
         print(f"{name}: training successes per seed {wins}; greedy success (1000 episodes) per seed "
               f"{[round(x, 3) for x in per_seed]}  mean {np.mean(per_seed):.3f}")
@@ -445,9 +437,10 @@ def run_all(show=False, seeds=(SEED, SEED + 1, SEED + 2, SEED + 3, SEED + 4)):
             q, rewards = run_experiment(algo, cfg["episodes"], cfg["eps_start"], cfg["eps_end"],
                                         cfg["lr"], cfg["discount"], seed=seed)
             per_seed.append(evaluate(q, cfg["eval_episodes"], seed=seed + 1000, verbose=False))
-            if seed == seeds[0]:                          # keep plots / Q-table of the first seed
+            if seed == seeds[0]:                          # plots / Q-table of the first seed
                 curves[name] = rewards
-                save_outputs(q, f"improved_{algo}", f"{name} improved (seed {seed})", show)
+                if show:
+                    show_plots(q, f"{name} improved (seed {seed})")
                 print(f"\n{name} (seed {seed}):")
                 print_q_table(q)
         print(f"{name}: success per seed {[round(x, 3) for x in per_seed]}  "
@@ -455,7 +448,8 @@ def run_all(show=False, seeds=(SEED, SEED + 1, SEED + 2, SEED + 3, SEED + 4)):
         row(f"{name} (improved)", cfg, float(np.mean(per_seed)),
             f"mean of {len(seeds)} seeds, std {np.std(per_seed):.3f}, "
             f"range {min(per_seed):.3f}-{max(per_seed):.3f}; 1000 eval episodes each")
-    plot_learning_curves(curves, os.path.join(RESULTS_DIR, "learning_curves.png"), show=show)
+    if show:
+        plot_learning_curves(curves)
 
     print("\n=== Not slippery (deterministic moves) ===")
     cfg = dict(PRESETS["improved"], episodes=2000)
@@ -464,11 +458,10 @@ def run_all(show=False, seeds=(SEED, SEED + 1, SEED + 2, SEED + 3, SEED + 4)):
     print(f"training successes: {int(rewards.sum())}/{cfg['episodes']}")
     print_q_table(q)
     s = evaluate(q, 1000, slippery=False, seed=seeds[0] + 1000)
-    save_outputs(q, "deterministic_qlearning", "Q-learning, is_slippery=False", show)
+    if show:
+        show_plots(q, "Q-learning, is_slippery=False")
     row("Q-learning, is_slippery=False", cfg, s, "1000 eval episodes")
 
-    with open(os.path.join(RESULTS_DIR, "results.json"), "w") as f:
-        json.dump(rows, f, indent=2)
     print("\n" + results_table(rows))
     return rows
 
@@ -498,7 +491,7 @@ def main():
     parser.add_argument("--all", action="store_true", help="run every experiment from the README")
     parser.add_argument("--watch", type=int, default=0, metavar="N",
                         help="after training, watch the trained agent play N episodes in a pygame window")
-    parser.add_argument("--show", action="store_true", help="also open the plots in a window")
+    parser.add_argument("--show", action="store_true", help="show the Q-table heatmap and policy plots in windows")
     args = parser.parse_args()
 
     if args.all:
@@ -517,9 +510,8 @@ def main():
     print(f"training successes: {int(rewards.sum())}/{cfg['episodes']}")
     print_q_table(q)
     evaluate(q, cfg["eval_episodes"], slippery, seed=args.seed + 1000)
-    tag = f"{args.algo}_{args.preset}_{'slippery' if slippery else 'deterministic'}"
-    save_outputs(q, tag, f"{args.algo} {args.preset}", show=args.show)
-    print(f"saved {RESULTS_DIR}/{tag}_qtable.npy and plots")
+    if args.show:
+        show_plots(q, f"{args.algo} {args.preset}")
     if args.watch:
         watch(q, args.watch, slippery)
 

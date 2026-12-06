@@ -33,12 +33,12 @@ cells += [
     nbformat.v4.new_markdown_cell("## Additional task: print and draw the Q-table"),
     nbformat.v4.new_code_cell(
         "print_q_table(Q)\n"
-        "save_outputs(Q, 'baseline_sarsa', 'SARSA baseline (seed 42)', show=True)"),
+        "show_plots(Q, 'SARSA baseline (seed 42)')"),
     nbformat.v4.new_markdown_cell(
         "## Analysis and improvement\n"
         "Random and optimal reference points, both algorithms with the lab settings (5 seeds), "
         "the improved settings (epsilon decay, 20,000 episodes, alpha = 0.1, gamma = 0.99, 5 seeds), "
-        "and the non-slippery lake. Everything is saved to `results/`."),
+        "and the non-slippery lake."),
     nbformat.v4.new_code_cell("rows = run_all(show=True)"),
     nbformat.v4.new_markdown_cell("## Results table"),
     nbformat.v4.new_code_cell("from IPython.display import Markdown\nMarkdown(results_table(rows))"),
